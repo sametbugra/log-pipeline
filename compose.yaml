@@ -1,0 +1,57 @@
+services:
+  log-generator:
+    build:
+      context: ./log-generator
+    image: log-pipeline-generator:1.0
+    container_name: log-pipeline-generator
+    environment:
+      RAW_LOG_DIR: /app/raw_logs
+    volumes:
+      - raw_logs:/app/raw_logs
+    command:
+      - --count
+      - "100"
+      - --include-invalid
+    restart: "no"
+
+  log-consumer:
+    build:
+      context: ./log-consumer
+    image: log-pipeline-consumer:1.0
+    container_name: log-pipeline-consumer
+    environment:
+      RAW_LOG_DIR: /app/raw_logs
+      MONGO_URI: mongodb://mongodb:27017
+      MONGO_DB: log_pipeline
+    volumes:
+      - raw_logs:/app/raw_logs:ro
+    depends_on:
+      log-generator:
+        condition: service_completed_successfully
+      mongodb:
+        condition: service_healthy
+    restart: "no"
+
+  mongodb:
+    image: mongo:8.0
+    container_name: log-pipeline-mongodb
+    restart: unless-stopped
+    volumes:
+      - mongodb_data:/data/db
+      - mongodb_config:/data/configdb
+    healthcheck:
+      test:
+        - CMD
+        - mongosh
+        - --quiet
+        - --eval
+        - 'db.runCommand({ ping: 1 })'
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 5s
+
+volumes:
+  raw_logs:
+  mongodb_data:
+  mongodb_config:
