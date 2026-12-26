@@ -14,7 +14,7 @@ log-generator → log-consumer → MongoDB (`normalized_logs`)
 Requirements: Docker and Docker Compose
 
 ```bash
-git clone https://github.com/KULLANICI_ADIN/log-pipeline.git
+git clone https://github.com/sametbugra/log-pipeline.git
 cd log-pipeline
 docker compose up --build
 ```
